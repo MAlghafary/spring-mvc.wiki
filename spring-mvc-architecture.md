@@ -125,7 +125,17 @@ configurer.enable();
       this will create an ApplicaionContext with the beans (like viewResolvers,handler mappings .. ) 
    -> The AnnotationConfigWebApplicationContext is passed to the DS in the constructor, when the DS needs a bean to 
       complete a request, it will get it from the ApplicaionContext 
-   -> What about WebMvcConfigurer ? 
+   -> The methods of the WebMvcConfigurer are callback methods and they will called while configuring the different aspects 
+      of spring mvc (handlers,mappings,messageConvertoers).. could they just made regular beans ? maybe not all the time.. 
+      in a case where you want to change a small thing, not to provide a totally diffent bean, maybe some of the configuration is not directly reporestned as beans... this is confusing nevertheless. 
+
+   Cases where you need to implement the WebMvcConfigurer : 
+   1- ViewControllerRegistry ??
+   2- Static files 
+   3- CustomMessageConverters .. other things 
+
+   >> RootConfig can be null/empty class 
+  
 
       
     
