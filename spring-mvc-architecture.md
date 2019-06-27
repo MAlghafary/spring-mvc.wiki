@@ -135,6 +135,8 @@ configurer.enable();
    3- CustomMessageConverters .. other things 
 
    >> RootConfig can be null/empty class 
+   >> Follow here : https://www.javacodegeeks.com/2018/04/spring-mvc-tutorial-2.html
+                  : Chapter 5 ( Spring in action,4th edition ) 
   
 
       
