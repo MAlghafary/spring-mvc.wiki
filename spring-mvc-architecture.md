@@ -45,8 +45,8 @@
    -- Spring 3.2 introduced a convenient base implementation of WebApplicationInitializer called 
       AbstractAnnotationConfigDispatcherServletInitializer, another option is to create a class extending this class:
       1- GetServletsMapping : the path to where ds servlet will be mapped 
-      2- getRootConfigClasses 
-      3- getServletConfigClasses
+      2- getRootConfigClasses    >> see below : can return null as in the spring documentation 
+      3- getServletConfigClasses >> see below 
 
    A TALE OF TWO APPLICATION CONTEXTS
 When DispatcherServlet starts up, it creates a Spring application context and starts
@@ -81,13 +81,51 @@ https://stackoverflow.com/questions/35258758/getservletconfigclasses-vs-getrootc
    package spittr.config;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.web.servlet.config.annotation.EnableWebMvc;
+
 @Configuration
 @EnableWebMvc
 public class WebConfig {
 }
    `
 
+This will work, and it will enable Spring MVC. But it leaves a lot to be desired:
+ No view resolver is configured. As such, Spring will default to using Bean-
+NameViewResolver, a view resolver that resolves views by looking for beans whose
+ID matches the view name and whose class implements the View interface.
+ Component-scanning isn’t enabled. Consequently, the only way Spring will find
+any controllers is if you declare them explicitly in the configuration.
+ As it is, DispatcherServlet is mapped as the default servlet for the application
+and will handle all requests, including requests for static resources, such as
+images and stylesheets (which is probably not what you want in most cases).
 
+@Configuration
+@EnableWebMvc
+@ComponentScan("spitter.web")
+public class WebConfig extends WebMvcConfigurerAdapter { >> in spring 5+ you can replace this with implements WebMvcConfigurer ( using java 8 default methods ) 
+
+@Bean
+public ViewResolver viewResolver() {
+InternalResourceViewResolver resolver =
+new InternalResourceViewResolver();
+resolver.setPrefix("/WEB-INF/views/");
+resolver.setSuffix(".jsp");
+resolver.setExposeContextBeansAsAttributes(true);
+return resolver;
+}
+@Override
+public void configureDefaultServletHandling(
+DefaultServletHandlerConfigurer configurer) {
+configurer.enable();
+}
+}
+
+>> How this is works again :
+   -> The configuration class ( WebConfig ) is created ( passed to AnnotationConfigWebApplicationContext )
+   -> AnnotationConfigWebApplicationContext will use the WebConfig to configure the beans ( @Bean + Component Scanning ) 
+      this will create an ApplicaionContext with the beans (like viewResolvers,handler mappings .. ) 
+   -> The AnnotationConfigWebApplicationContext is passed to the DS in the constructor, when the DS needs a bean to 
+      complete a request, it will get it from the ApplicaionContext 
+   -> What about WebMvcConfigurer ? 
 
       
     
