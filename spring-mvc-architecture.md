@@ -41,6 +41,14 @@
     }
    }
    `
+
+   -- Spring 3.2 introduced a convenient base implementation of WebApplicationInitializer called 
+      AbstractAnnotationConfigDispatcherServletInitializer, another option is to create a class extending this class:
+      1- GetServletsMapping : the path to where ds servlet will be mapped 
+      2- getRootConfigClasses
+      3- getServletConfigClasses  
+
+
       
     
    
