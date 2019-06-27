@@ -45,8 +45,48 @@
    -- Spring 3.2 introduced a convenient base implementation of WebApplicationInitializer called 
       AbstractAnnotationConfigDispatcherServletInitializer, another option is to create a class extending this class:
       1- GetServletsMapping : the path to where ds servlet will be mapped 
-      2- getRootConfigClasses
-      3- getServletConfigClasses  
+      2- getRootConfigClasses 
+      3- getServletConfigClasses
+
+   A TALE OF TWO APPLICATION CONTEXTS
+When DispatcherServlet starts up, it creates a Spring application context and starts
+loading it with beans declared in the configuration files or classes that it’s given. With
+the getServletConfigClasses() method in listing 5.1, you’ve asked that Dispatcher-
+Servlet load its application context with beans defined in the WebConfig configuration
+class (using Java configuration).
+But in Spring web applications, there’s often another application context. This
+other application context is created by ContextLoaderListener.
+Whereas DispatcherServlet is expected to load beans containing web components
+such as controllers, view resolvers, and handler mappings, ContextLoaderListener is
+expected to load the other beans in your application. These beans are typically the
+middle-tier and data-tier components that drive the back end of the application.
+
+Under the covers, AbstractAnnotationConfigDispatcherServletInitializer creates
+both a DispatcherServlet and a ContextLoaderListener. The @Configuration
+classes returned from getServletConfigClasses() will define beans for Dispatcher-
+Servlet’s application context. Meanwhile, the @Configuration class’s returned get-
+RootConfigClasses() will be used to configure the application context created by
+ContextLoaderListener.
+In this case, your root configuration is defined in RootConfig, whereas Dispatcher-
+Servlet’s configuration is declared in WebConfig. You’ll see what those two configuration
+classes look like in a moment.
+
+Good details here : 
+https://stackoverflow.com/questions/35258758/getservletconfigclasses-vs-getrootconfigclasses-when-extending-abstractannot/35441381
+
+>> configuring the dispatcher servlet with java config requires Servlet 3.0, such as Apache Tomcat 7  
+>> Spring MVC Configuration : 
+   The very simplest Spring MVC configuration you can create is a class annotated with @EnableWebMvc, example : 
+   `
+   package spittr.config;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.web.servlet.config.annotation.EnableWebMvc;
+@Configuration
+@EnableWebMvc
+public class WebConfig {
+}
+   `
+
 
 
       
