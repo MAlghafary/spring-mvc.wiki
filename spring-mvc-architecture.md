@@ -21,7 +21,8 @@
      servlet context can be used to do the configuration (Add Servlets/Filters/.. ) 
    -- One of the options to configure the DispatcherServlet is to create a class that implements the  
      WebApplicationInitializer interface : 
-     `public class MyWebInitializer implements WebApplicationInitializer {
+     `
+   public class MyWebInitializer implements WebApplicationInitializer {
 
     @Override
     public void onStartup(ServletContext servletContext) throws ServletException {
@@ -34,7 +35,8 @@
         servlet.setLoadOnStartup(1);
         servlet.addMapping("/");
     }
-   }`
+   }
+   `
       
     
    
